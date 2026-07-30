@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiji Campus Bus & Weather Dashboard</title>
+
+<style>
+/* =====================================
+   CSS Styling
+===================================== */
+
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right,#74b9ff,#dfe6e9);
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:500px;
+    margin:auto;
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    color:#0a3d62;
+}
+
+label{
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+    font-size:16px;
+    box-sizing:border-box;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    background:#0984e3;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#0652DD;
+}
+
+.card{
+    margin-top:20px;
+    padding:15px;
+    border-radius:8px;
+    background:#f5f6fa;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🚌 Fiji Campus Bus & Weather Dashboard</h1>
+
+<!-- Student enters weekly bus budget -->
+<label>Enter Weekly Bus Budget (FJD)</label>
+
+<input
+type="number"
+id="budget"
+placeholder="Example: 30">
+
+<!-- Button calculates rides -->
+<button onclick="calculateRides()">
+Calculate Bus Rides
+</button>
+
+<!-- Bus Ride Result -->
+<div class="card" id="result">
+<h3>Bus Ride Result</h3>
+<p>Enter your weekly budget and click the button.</p>
+</div>
+
+<!-- Weather Dashboard -->
+<div class="card" id="weather">
+<h3>Today's Weather in Suva</h3>
+<p>Loading weather...</p>
+</div>
+
+</div>
+
+<script>
+
+/* =====================================
+   BUS RIDE CALCULATOR
+===================================== */
+
+// Fixed bus fare (FJD)
+const fare = 1.50;
+
+// Function to calculate rides
+function calculateRides(){
+
+    // Read user's budget
+    let budget = parseFloat(document.getElementById("budget").value);
+
+    // Validate input
+    if(isNaN(budget) || budget <= 0){
+
+        document.getElementById("result").innerHTML =
+        "<h3>Bus Ride Result</h3><p>Please enter a valid budget.</p>";
+
+        return;
+    }
+
+    // Calculate rides
+    let rides = Math.floor(budget / fare);
+
+    // Display result
+    document.getElementById("result").innerHTML = `
+        <h3>Bus Ride Result</h3>
+        <p><strong>Budget:</strong> FJD $${budget.toFixed(2)}</p>
+        <p><strong>Bus Fare:</strong> FJD $${fare.toFixed(2)}</p>
+        <p><strong>You can afford ${rides} bus rides.</strong></p>
+    `;
+}
+
+/* =====================================
+   WEATHER DASHBOARD
+   Uses Open-Meteo (No API key required)
+===================================== */
+
+// Suva coordinates
+const latitude = -18.1248;
+const longitude = 178.4501;
+
+// Open-Meteo API URL
+const weatherURL =
+`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code`;
+
+// Fetch weather
+fetch(weatherURL)
+.then(response => response.json())
+.then(data => {
+
+    let condition = "";
+
+    switch(data.current.weather_code){
+
+        case 0:
+            condition = "Clear Sky";
+            break;
+
+        case 1:
+        case 2:
+        case 3:
+            condition = "Partly Cloudy";
+            break;
+
+        case 45:
+        case 48:
+            condition = "Fog";
+            break;
+
+        case 51:
+        case 53:
+        case 55:
+            condition = "Drizzle";
+            break;
+
+        case 61:
+        case 63:
+        case 65:
+            condition = "Rain";
+            break;
+
+        case 71:
+        case 73:
+        case 75:
+            condition = "Snow";
+            break;
+
+        case 95:
+            condition = "Thunderstorm";
+            break;
+
+        default:
+            condition = "Cloudy";
+    }
+
+    // Display weather information
+    document.getElementById("weather").innerHTML = `
+        <h3>Today's Weather in Suva</h3>
+
+        <p>🌡 <strong>Temperature:</strong>
+        ${data.current.temperature_2m} °C</p>
+
+        <p>☁ <strong>Condition:</strong>
+        ${condition}</p>
+
+        <p>💧 <strong>Humidity:</strong>
+        ${data.current.relative_humidity_2m}%</p>
+
+        <p>💨 <strong>Wind Speed:</strong>
+        ${data.current.wind_speed_10m} km/h</p>
+    `;
+
+})
+
+.catch(error => {
+
+    document.getElementById("weather").innerHTML = `
+        <h3>Today's Weather in Suva</h3>
+        <p>Unable to load weather information.</p>
+    `;
+
+});
+
+</script>
+
+</body>
+</html>
